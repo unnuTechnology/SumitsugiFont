@@ -1,0 +1,191 @@
+# Mgever Fusion — Shanggu Sans 基底 × Inter / Fira Code 西文覆盖
+#
+# 两个组合：
+#   shanggu-inter  Shanggu Sans + Inter      → UI 变体
+#   shanggu-fira   Shanggu Sans + Fira Code  → Mono 变体
+#
+# 字段说明见 docs/configuration.md；逐步操作见 docs/quickstart.md。
+# 字体元信息（project / family / combos.names）是占位身份，发布前请替换；
+# 需要改的行集中在 [project]、[family]、[family.names.*] 以及每个 [[combos]]。
+
+schema_version = 2
+
+[project]
+id = "mgever-fusion"
+name = "Mgever Fusion"
+license = "OFL-1.1"
+description = "Shanggu Sans fused with Inter (UI) and Fira Code (Mono)."
+
+[output]
+dir = "dist"
+# none | hint | both。本仓库默认同时产出 Unhinted 与 Hinted。
+hinting = "both"
+hint_args = ["--no-info"]
+# 组合各自覆盖此默认值：Inter 用 ui，Fira Code 用 mono。
+variants = ["default"]
+keep_intermediate = false
+
+[family]
+# 单组合回退名；实际名称由 [[combos]] 逐个指定。
+name = "Mgever Sans Shanggu Inter"
+postscript_prefix = "MgeverSansShangguInter"
+version = "1.000"
+# auto = 每个组合的 base 与 override 都真实存在的字重交集。
+weights = "auto"
+style_candidates = ["Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Heavy"]
+vendor_id = "MGEV"
+designer = "MacrosMeng; GuiWonder; Rasmus Andersson; Nikita Prokopov"
+copyright = "Copyright (c) 2026 MacrosMeng. Portions Copyright (c) GuiWonder (Shanggu Sans), Rasmus Andersson (Inter), Nikita Prokopov (Fira Code)."
+license_url = "https://scripts.sil.org/OFL"
+
+[family.names.en_US]
+family = "Mgever Sans Shanggu Inter"
+
+[family.names.zh_CN]
+family = "墨格黑体 尚古 Inter"
+
+# ---------------------------------------------------------------------------
+# 上游源
+# ---------------------------------------------------------------------------
+
+[[sources]]
+id = "shanggu"
+role = "base"
+label = "Shanggu Sans"
+repo = "GuiWonder/Shanggu"
+# 固定 tag，构建可复现；需要跟随上游时可改成 "latest"。
+release = "1.028"
+asset = "ShangguSansTTFs.7z"
+archive = "7z"
+# 不含 "/" 时只匹配 basename，自动忽略 7z 内的目录前缀。
+member = "ShangguSans-{style}.ttf"
+strip_hints = true
+
+[[sources]]
+id = "inter"
+role = "override"
+label = "Inter"
+repo = "rsms/inter"
+release = "v4.1"
+asset = "Inter-4.1.zip"
+archive = "zip"
+member = "extras/ttf/Inter-{style}.ttf"
+strip_hints = true
+# Inter 用 Black 作为 Heavy，与 Shanggu 的 Heavy 对齐。
+weight_map = { Heavy = "Black" }
+
+[[sources]]
+id = "fira"
+role = "override"
+label = "Fira Code"
+repo = "tonsky/FiraCode"
+release = "6.2"
+asset = "Fira_Code_v6.2.zip"
+archive = "zip"
+member = "ttf/FiraCode-{style}.ttf"
+strip_hints = true
+
+# ---------------------------------------------------------------------------
+# 组合：Inter 只出 UI；Fira Code 只出 Mono
+# ---------------------------------------------------------------------------
+
+[[combos]]
+id = "shanggu-inter"
+base = "shanggu"
+override = "inter"
+name = "Mgever Sans Shanggu Inter"
+postscript_prefix = "MgeverSansShangguInter"
+variants = ["ui"]
+
+[combos.names.en_US]
+family = "Mgever Sans Shanggu Inter"
+
+[combos.names.zh_CN]
+family = "墨格黑体 尚古 Inter"
+
+[[combos]]
+id = "shanggu-fira"
+base = "shanggu"
+override = "fira"
+name = "Mgever Code Shanggu Fira"
+postscript_prefix = "MgeverCodeShangguFira"
+variants = ["mono"]
+
+[combos.names.en_US]
+family = "Mgever Code Shanggu Fira"
+
+[combos.names.zh_CN]
+family = "墨格等宽 尚古 Fira"
+
+# ---------------------------------------------------------------------------
+# 合并：这些码位从 override 取，其余保留 Shanggu
+# ---------------------------------------------------------------------------
+
+[merge]
+donor_ranges = [
+  "U+0000-02FF",
+  "U+0300-036F",
+  "U+0370-03FF",
+  "U+0400-04FF",
+  "U+1E00-1EFF",
+  "U+2000-206F",
+  "U+2070-209F",
+  "U+20A0-20CF",
+  "U+2100-214F",
+  "U+2150-218F",
+  "U+2190-21FF",
+  "U+2200-22FF",
+  "U+2300-23FF",
+  "U+2500-257F",
+  "U+25A0-25FF",
+  "U+2600-26FF",
+  "U+FB00-FB06",
+]
+drop_tables = ["DSIG"]
+
+# ---------------------------------------------------------------------------
+# 冻结：Inter 常开 calt / dlig / ss01 / ss02
+# ---------------------------------------------------------------------------
+# 单替换 bake 进 cmap；上下文/连字 promote 到 rlig（默认开启、不可关闭）。
+# 其余 cvXX / ssXX 保持原样，用户仍可自行开关；Fira Code 不做额外冻结
+# （它的编程连字来自默认开启的 calt）。
+
+[freeze.inter]
+tags = ["calt", "dlig", "ss01", "ss02"]
+single = "bake"
+contextual = "promote"
+promote_as = "rlig"
+
+# ---------------------------------------------------------------------------
+# UI 取向与 UI 变体（只作用于 shanggu-inter 的 ui 变体）
+# ---------------------------------------------------------------------------
+
+[ui]
+tnum = true
+tnum_exclude = ["U+002D"]
+quote_source = "latin"
+quote_ranges = ["U+0022", "U+0027", "U+00AB-00BB", "U+2018-201F", "U+2039-203A"]
+quote_margin = 20
+line_gap = -50
+
+# ---------------------------------------------------------------------------
+# Mono 变体（只作用于 shanggu-fira 的 mono 变体）：严格 2:1
+# ---------------------------------------------------------------------------
+
+[mono]
+ratio = 0.5
+cjk_reference = "U+4E2D"
+# Fira Code 的字面比 500 宽；scale 会在超宽时先横向缩放到目标宽度，
+# 避免 center 模式下相邻字符笔画粘连。
+fit = "scale"
+
+[metrics]
+# 省略即：ascender = 0.88 UPEM，descender = -0.12 UPEM，line_gap = 0。
+# ascender = 880
+# descender = -120
+# line_gap = 0
+
+[verify]
+required_chars = ["A", "a", "0", "中", "あ", "한", "→", "…", "—"]
+min_glyphs = 1000
+max_size_mb = 40

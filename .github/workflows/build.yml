@@ -1,0 +1,150 @@
+name: build
+
+# Triggered by watch-upstream.yml via `gh workflow run`, or manually.
+# One matrix entry per combo × style variant × weight keeps memory bounded and
+# parallelises the slow fontTools merge; a final job packages the 7z archives
+# and publishes a release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Why this build was triggered (free text)"
+        required: false
+        default: "manual build"
+      freeze:
+        description: "Extra feature tags to freeze, comma separated (optional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-release
+  cancel-in-progress: false
+
+env:
+  CONFIG: configs/font-fusion.toml
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      sources: ${{ steps.plan.outputs.sources }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Cache upstream archives
+        uses: actions/cache@v4
+        with:
+          path: .cache/downloads
+          key: upstream-${{ hashFiles('state/upstream.json', 'configs/font-fusion.toml') }}
+          restore-keys: upstream-
+      - run: pip install -e .
+      - name: Resolve upstream releases, combos and variants
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          fontmgever plan --config "$CONFIG" | tee plan.json
+          python - <<'PY'
+          import json, os
+          plan = json.load(open("plan.json", encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write("matrix=" + json.dumps(plan["matrix"]) + "\n")
+              fh.write("sources=" + json.dumps({k: v["tag"] for k, v in plan["sources"].items()}) + "\n")
+          PY
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Cache upstream archives
+        uses: actions/cache@v4
+        with:
+          path: .cache/downloads
+          key: upstream-${{ hashFiles('state/upstream.json', 'configs/font-fusion.toml') }}
+          restore-keys: upstream-
+      - name: Install hinting tool
+        run: sudo apt-get update && sudo apt-get install -y ttfautohint
+      - run: pip install -e .
+      - name: Build ${{ matrix.combo }} / ${{ matrix.variant }} / ${{ matrix.weight }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FREEZE: ${{ inputs.freeze }}
+        run: |
+          args=()
+          if [ -n "${FREEZE:-}" ]; then args+=(--freeze "$FREEZE"); fi
+          fontmgever build --config "$CONFIG" \
+            --combo "${{ matrix.combo }}" \
+            --variant "${{ matrix.variant }}" \
+            --weights "${{ matrix.weight }}" \
+            --hinting config "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: font-${{ matrix.combo }}-${{ matrix.variant }}-${{ matrix.weight }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: font-*
+          path: dist
+          merge-multiple: true
+      - name: Package 7z archives
+        run: fontmgever package --config "$CONFIG" --dist dist
+      - name: Append trigger information to release notes
+        env:
+          REASON: ${{ inputs.reason }}
+          SOURCES: ${{ needs.prepare.outputs.sources }}
+        run: |
+          {
+            echo ""
+            echo "---"
+            echo ""
+            echo "> **触发原因：** ${REASON:-upstream update}"
+            echo "> **上游版本：** \`${SOURCES}\`"
+          } >> dist/release-notes.md
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="v$(date -u +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
+          title=$(python -c "import os; from fontmgever.config import load_config; print(load_config(os.environ['CONFIG']).project.name)")
+          mapfile -t assets < <(compgen -G "dist/*.7z" || true)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "::error::no 7z release archive was produced"
+            exit 1
+          fi
+          printf 'Uploading %s asset(s):\n' "${#assets[@]}"
+          printf '  %s\n' "${assets[@]}"
+          gh release create "$tag" "${assets[@]}" \
+            --title "${title} $(date -u +%Y.%m.%d)" \
+            --notes-file dist/release-notes.md \
+            --latest
+          echo "Published $tag" >> "$GITHUB_STEP_SUMMARY"

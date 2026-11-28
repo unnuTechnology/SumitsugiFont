@@ -1,0 +1,158 @@
+name: Bug 反馈
+description: 出现报错、产物异常或行为与预期不符时，在这里报告一个 Bug。
+title: "[BUG] "
+labels: ["Bug", "New"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你反馈 FontMgever 的 Bug！请认真填写以下表单，信息越准确，问题定位得越快。
+
+        请在上方标题栏用一句话概括问题，例如：`[BUG] plan 无法匹配 7z 压缩包内的 member`。
+
+        > [!WARNING]
+        >
+        > 不要提交**无意义的**与**重复的** Issue。这些没有帮助的 Issue 可能会在不加说明的情况下被关闭，甚至可能导致你的 GitHub 账户被本仓库 / 组织封禁。
+
+        > [!NOTE]
+        >
+        > 遇到了多个问题？建议分别提交它们，而不是把它们放在同一个 Issue 中。
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 检查项目
+      description: 在提交 Issue 前，请完成这些项目。盲目地把它当成 EULA 全选可能导致你的 Issue 在不加说明的情况下被关闭。
+      options:
+        - label: 我已经在 [Issues](https://github.com/unnuTechnology/MgeverFusion/issues?q=type%3ABug) 中检索过，确保没有相似的 Issue 已经被提交。
+          required: true
+        - label: 我已经检查过最新的 [提交信息](https://github.com/unnuTechnology/MgeverFusion/commits/main)，并确认这个问题还没有被较新的提交修复。
+          required: false
+        - label: 我通读了 [常见问题](https://github.com/unnuTechnology/MgeverFusion/blob/main/docs/faq.md)，确保它没有已提供的解决方案。
+          required: true
+        - label: 我通读了 [使用指南](https://github.com/unnuTechnology/MgeverFusion/blob/main/docs/quickstart.md)，确认命令与配置的用法无误。
+          required: true
+        - label: 我仔细阅读了选项中的内容，完成了所有应该被完成的检查项目，并已知晓这个选项不需要勾选。
+          required: false
+        - label: 我已经在 [Discussion](https://github.com/unnuTechnology/MgeverFusion/discussions) 中搜索过，确保这个问题没有被提起过。
+          required: false
+        - label: 我已了解开发者可能不会很快回复这个 Issue，或将其搁置很久。
+          required: true
+        - label: 我通读了本项目开源许可，并已知晓开发者并没有修复所有 Bug 的义务。如果你等不及，请自行 [Fork](https://github.com/unnuTechnology/MgeverFusion/fork)。
+          required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ## 提供信息
+
+        请以尽可能详细的文字，对应下方各个版块，描述你所遇到的问题。你提供的有效信息越多，开发者就能更快速、更高效地解决你所遇到的问题。
+
+        如果可以，请附上截图或录屏，以方便我们分析问题。
+
+        > [!NOTE]
+        >
+        > 在**上传附件、图片**等外部资源时：
+        >
+        > - 尽可能使用 GitHub 上传，如你可以使用 Ctrl (macOS 为 Command) V 粘贴剪贴板的文档；
+        > - 或者直接将文件拖动到文本框内上传；
+        > - 要提交多个相关性高的文件，请使用压缩工具压缩为常见格式一并发送；
+        > - 在上传提示（`<!--Uploading XXX--->`）没有变为正式 Markdown 引用（如图片为 `![XXX](XXX)`）前，不要提交；
+        > - 不要使用不登录 / 不使用客户端无法下载分享文件的云盘服务，这些附件很可能不会被看到。
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+      description: 这个项目应该按照什么样子工作？
+      placeholder: 这个项目在执行……时，应该……
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 这个项目现在如何工作？
+      placeholder: 在执行……时，发生了……
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 如何触发这个问题？请给出能复现问题的最小步骤。
+      placeholder: |
+        1. 准备配置：……
+        2. 执行：`fontmgever ...`
+        3. 看到：……
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: FontMgever 版本、Python 版本、操作系统与安装方式（pip / uv / 源码）。
+      placeholder: "FontMgever 0.1.0 / Python 3.13 / Ubuntu 24.04 / uv"
+    validations:
+      required: true
+
+  - type: textarea
+    id: command-config
+    attributes:
+      label: 执行的命令与相关配置
+      description: 粘贴完整命令与相关的 TOML 片段。请隐去 `GITHUB_TOKEN`、私有路径等敏感信息；不要提交上游字体的版权文本以外的私密内容。
+      placeholder: |
+        $ fontmgever build --config configs/font-fusion.toml --weights Regular --variant unhinted
+
+        [project]
+        id = "..."
+
+        [family]
+        name = "..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与错误详情
+      description: 请粘贴完整报错与 traceback，而不是只贴截图。涉及字体产物时，可附上 `--keep-work` 后 `work/<style>/` 中的关键文件。
+      placeholder: |
+        ERROR   ...
+        Traceback (most recent call last):
+          ...
+    validations:
+      required: true
+
+  - type: upload
+    id: attachments
+    attributes:
+      label: 附件
+      description: 可选。日志、截图、能复现问题的最小配置或字体文件。多个文件请打包成 zip 上传。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: callback
+    attributes:
+      label: 在提交前……
+      description: 请回顾你所有的回答，如实回答这些问题。
+      options:
+        - label: 我确认我逐步完成了检查项，没有遗漏。
+          required: true
+        - label: 我确认上述的信息足够详细，以使开发者定位并修复此问题。
+          required: true
+        - label: 我了解如果我没有按照要求填写表单，它可能会被无条件关闭。
+          required: true
+
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: 协议
+      description: 在提交 Issue 前，确保你完整阅读并了解了你享有的权利与应承担的义务。
+      options:
+        - label: 我已经通读或至少了解了 [MIT 许可](https://github.com/unnuTechnology/MgeverFusion/blob/main/LICENSE)。我了解我享有的权利与应承担的义务、与开发者享有的权利与义务。
+          required: true

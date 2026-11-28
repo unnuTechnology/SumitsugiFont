@@ -1,0 +1,59 @@
+name: watch upstream
+
+# Polls the GitHub releases of every configured source.  When a tag or asset
+# digest changes, the new state is committed and a build is dispatched.
+# GitHub's scheduled workflows only run on the default branch and are disabled
+# after ~60 days of repository inactivity; the manual trigger covers that.
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: watch-upstream
+  cancel-in-progress: false
+
+env:
+  CONFIG: configs/font-fusion.toml
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Compare upstream releases with state/upstream.json
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: fontmgever check-upstream --config "$CONFIG"
+      - name: Commit upstream state
+        if: github.ref == 'refs/heads/main'
+        run: |
+          # `git diff` ignores untracked files: use porcelain status so the very
+          # first state/upstream.json is committed as well.
+          if [ -z "$(git status --porcelain -- state/upstream.json)" ]; then
+            echo "No state change to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/upstream.json
+          git commit -m "chore: track upstream $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
+      - name: Dispatch build
+        if: github.ref == 'refs/heads/main' && steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHANGED: ${{ steps.check.outputs.changed_sources }}
+        run: |
+          gh workflow run build.yml -f reason="upstream update: ${CHANGED}"

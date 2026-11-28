@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="480" viewBox="0 0 1600 480" role="img" aria-label="FontMgever — config-driven font fusion">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0e14"/>
+      <stop offset="0.55" stop-color="#10151f"/>
+      <stop offset="1" stop-color="#0b0e14"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8b04b" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#e8b04b"/>
+      <stop offset="1" stop-color="#e8b04b" stop-opacity="0.1"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="22" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="480" fill="url(#bg)"/>
+  <rect width="1600" height="480" fill="url(#grid)"/>
+  <circle cx="1360" cy="120" r="150" fill="#e8b04b" fill-opacity="0.05" filter="url(#glow)"/>
+  <circle cx="240" cy="420" r="180" fill="#4ea1c9" fill-opacity="0.05" filter="url(#glow)"/>
+
+  <g font-family="'Songti SC','Noto Serif SC','Source Han Serif SC',serif" fill="#f2ecdf">
+    <text x="112" y="214" font-size="124" letter-spacing="2">Font</text>
+    <text x="408" y="214" font-size="124" letter-spacing="2" fill="#e8b04b">Mgever</text>
+  </g>
+
+  <text x="116" y="272" font-family="'Helvetica Neue',Arial,sans-serif" font-size="26" letter-spacing="9" fill="#9aa3b2">CJK × LATIN · CONFIG-DRIVEN FONT FUSION</text>
+
+  <rect x="116" y="304" width="520" height="2" fill="url(#rule)"/>
+
+  <g font-family="'Songti SC','Noto Serif SC',serif" font-size="34" fill="#c8c2b4" letter-spacing="4">
+    <text x="116" y="372">一纸配置，两源相合，成一族之字。</text>
+  </g>
+
+  <g font-family="'Helvetica Neue',Arial,sans-serif" font-size="18" fill="#6f7889" letter-spacing="3">
+    <text x="116" y="424">ONE TOML · TWO UPSTREAMS · UNHINTED + HINTED</text>
+  </g>
+
+  <g transform="translate(1120 96)" font-family="'Songti SC','Noto Serif SC',serif" fill="#f2ecdf">
+    <text x="0" y="0" font-size="150" fill-opacity="0.10">字</text>
+    <text x="150" y="0" font-size="150" fill-opacity="0.16">A</text>
+    <text x="70" y="150" font-size="150" fill-opacity="0.07">あ</text>
+  </g>
+
+  <text x="1484" y="440" text-anchor="end" font-family="'Helvetica Neue',Arial,sans-serif" font-size="16" fill="#5d6675" letter-spacing="2">FONTMGEVER · v0.1.0</text>
+</svg>
