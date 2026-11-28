@@ -159,7 +159,8 @@ def cmd_plan(args: argparse.Namespace) -> int:
                 "role": material.source.role,
                 "repo": material.source.repo,
                 "tag": material.release.tag,
-                "asset": material.source.asset,
+                "asset": material.asset.name,
+                "asset_pattern": material.source.asset,
                 "files": len(material.members),
             }
             for sid, material in materials.items()

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -35,12 +36,36 @@ class Release:
     published_at: str
     assets: dict[str, Asset] = field(default_factory=dict)
 
-    def asset(self, name: str) -> Asset:
+    def resolve_asset(self, pattern: str) -> Asset:
+        """Resolve an exact asset name first, then fall back to a regex match.
+
+        Regexes use ``re.fullmatch`` so ``Inter-.*\\.zip`` matches whole asset
+        names. Exact names always win, which keeps literal asset names (and
+        their dots) unambiguous.
+        """
+
+        if pattern in self.assets:
+            return self.assets[pattern]
         try:
-            return self.assets[name]
-        except KeyError:
-            known = ", ".join(sorted(self.assets)) or "(none)"
-            raise UpstreamError(f"{self.repo}@{self.tag} has no asset {name!r}; available: {known}") from None
+            compiled = re.compile(pattern)
+        except re.error as exc:
+            raise UpstreamError(f"{self.repo}@{self.tag}: invalid asset regex {pattern!r}: {exc}") from exc
+        matches = sorted(name for name in self.assets if compiled.fullmatch(name))
+        known = ", ".join(sorted(self.assets)) or "(none)"
+        if not matches:
+            raise UpstreamError(
+                f"{self.repo}@{self.tag} has no asset matching {pattern!r}; available: {known}"
+            )
+        if len(matches) > 1:
+            shown = ", ".join(matches[:12])
+            raise UpstreamError(
+                f"asset pattern {pattern!r} is ambiguous for {self.repo}@{self.tag} "
+                f"({len(matches)} matches): {shown}"
+            )
+        return self.assets[matches[0]]
+
+    def asset(self, name: str) -> Asset:
+        return self.resolve_asset(name)
 
 
 class GitHubClient:

@@ -1,18 +1,8 @@
-# Mgever Fusion — Shanggu Sans 基底 × Inter / Fira Code 西文覆盖
-#
-# 两个组合：
-#   shanggu-inter  Shanggu Sans + Inter      → UI 变体
-#   shanggu-fira   Shanggu Sans + Fira Code  → Mono 变体
-#
-# 字段说明见 docs/configuration.md；逐步操作见 docs/quickstart.md。
-# 字体元信息（project / family / combos.names）是占位身份，发布前请替换；
-# 需要改的行集中在 [project]、[family]、[family.names.*] 以及每个 [[combos]]。
-
 schema_version = 2
 
 [project]
-id = "mgever-fusion"
-name = "Mgever Fusion"
+id = "sumitsugi"
+name = "Sumitsugi"
 license = "OFL-1.1"
 description = "Shanggu Sans fused with Inter (UI) and Fira Code (Mono)."
 
@@ -27,22 +17,22 @@ keep_intermediate = false
 
 [family]
 # 单组合回退名；实际名称由 [[combos]] 逐个指定。
-name = "Mgever Sans Shanggu Inter"
-postscript_prefix = "MgeverSansShangguInter"
+name = "Sumitsugi"
+postscript_prefix = "Sumitsugi"
 version = "1.000"
 # auto = 每个组合的 base 与 override 都真实存在的字重交集。
 weights = "auto"
 style_candidates = ["Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Heavy"]
-vendor_id = "MGEV"
+vendor_id = "SMSG"
 designer = "MacrosMeng; GuiWonder; Rasmus Andersson; Nikita Prokopov"
 copyright = "Copyright (c) 2026 MacrosMeng. Portions Copyright (c) GuiWonder (Shanggu Sans), Rasmus Andersson (Inter), Nikita Prokopov (Fira Code)."
 license_url = "https://scripts.sil.org/OFL"
 
 [family.names.en_US]
-family = "Mgever Sans Shanggu Inter"
+family = "Sumitsugi"
 
 [family.names.zh_CN]
-family = "墨格黑体 尚古 Inter"
+family = "墨继"
 
 # ---------------------------------------------------------------------------
 # 上游源
@@ -54,7 +44,7 @@ role = "base"
 label = "Shanggu Sans"
 repo = "GuiWonder/Shanggu"
 # 固定 tag，构建可复现；需要跟随上游时可改成 "latest"。
-release = "1.028"
+release = "latest"
 asset = "ShangguSansTTFs.7z"
 archive = "7z"
 # 不含 "/" 时只匹配 basename，自动忽略 7z 内的目录前缀。
@@ -67,7 +57,7 @@ role = "override"
 label = "Inter"
 repo = "rsms/inter"
 release = "v4.1"
-asset = "Inter-4.1.zip"
+asset = "Inter-.*.zip"
 archive = "zip"
 member = "extras/ttf/Inter-{style}.ttf"
 strip_hints = true
@@ -79,8 +69,8 @@ id = "fira"
 role = "override"
 label = "Fira Code"
 repo = "tonsky/FiraCode"
-release = "6.2"
-asset = "Fira_Code_v6.2.zip"
+release = "latest"
+asset = "Fira_Code_v.*.zip"
 archive = "zip"
 member = "ttf/FiraCode-{style}.ttf"
 strip_hints = true
@@ -93,29 +83,29 @@ strip_hints = true
 id = "shanggu-inter"
 base = "shanggu"
 override = "inter"
-name = "Mgever Sans Shanggu Inter"
-postscript_prefix = "MgeverSansShangguInter"
+name = "Sumitsugi Sans"
+postscript_prefix = "SumitsugiSans"
 variants = ["ui"]
 
 [combos.names.en_US]
-family = "Mgever Sans Shanggu Inter"
+family = "Sumitsugi Sans"
 
 [combos.names.zh_CN]
-family = "墨格黑体 尚古 Inter"
+family = "墨继黑体"
 
 [[combos]]
 id = "shanggu-fira"
 base = "shanggu"
 override = "fira"
-name = "Mgever Code Shanggu Fira"
-postscript_prefix = "MgeverCodeShangguFira"
+name = "Sumitsugi Code"
+postscript_prefix = "SumitsugiCode"
 variants = ["mono"]
 
 [combos.names.en_US]
-family = "Mgever Code Shanggu Fira"
+family = "Sumitsugi Code"
 
 [combos.names.zh_CN]
-family = "墨格等宽 尚古 Fira"
+family = "墨继等宽"
 
 # ---------------------------------------------------------------------------
 # 合并：这些码位从 override 取，其余保留 Shanggu

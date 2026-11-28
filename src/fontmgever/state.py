@@ -19,13 +19,9 @@ def current_state(materials: dict[str, SourceMaterial]) -> dict:
             sid: {
                 "repo": material.source.repo,
                 "tag": material.release.tag,
-                "asset": material.source.asset,
-                "size": next(
-                    (a.size for a in material.release.assets.values() if a.name == material.source.asset), 0
-                ),
-                "sha256": next(
-                    (a.sha256 for a in material.release.assets.values() if a.name == material.source.asset), None
-                ),
+                "asset": material.asset.name,
+                "size": material.asset.size,
+                "sha256": material.asset.sha256,
             }
             for sid, material in materials.items()
         },
@@ -43,7 +39,7 @@ def state_from_releases(cfg: Config, client: GitHubClient) -> dict:
     sources: dict[str, dict] = {}
     for sid, source in cfg.sources.items():
         release = client.release(source.repo, source.release)
-        asset = release.asset(source.asset)
+        asset = release.resolve_asset(source.asset)
         sources[sid] = {
             "repo": source.repo,
             "tag": release.tag,

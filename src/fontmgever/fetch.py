@@ -55,10 +55,10 @@ def download(asset: Asset, dest: Path) -> Path:
     return dest
 
 
-def archive_kind(source: SourceCfg) -> str:
+def archive_kind(source: SourceCfg, asset_name: str | None = None) -> str:
     if source.archive != "auto":
         return source.archive
-    lower = source.asset.lower()
+    lower = (asset_name or source.asset).lower()
     if lower.endswith(".7z"):
         return "7z"
     if lower.endswith(".zip"):
@@ -136,6 +136,7 @@ class SourceMaterial:
 
     source: SourceCfg
     release: Release
+    asset: Asset
     archive: Path
     kind: str
     members: list[str]
@@ -172,9 +173,11 @@ def materialize(cfg: Config, client: GitHubClient, cache_dir: Path = Path(".cach
     materials: dict[str, SourceMaterial] = {}
     for sid, source in cfg.sources.items():
         release = client.release(source.repo, source.release)
-        asset = release.asset(source.asset)
+        asset = release.resolve_asset(source.asset)
         archive = download(asset, cache_dir / "downloads" / source.repo.replace("/", "_") / release.tag / asset.name)
-        kind = archive_kind(source)
+        kind = archive_kind(source, asset.name)
         members = list_members(archive, kind)
-        materials[sid] = SourceMaterial(source=source, release=release, archive=archive, kind=kind, members=members)
+        materials[sid] = SourceMaterial(
+            source=source, release=release, asset=asset, archive=archive, kind=kind, members=members
+        )
     return materials
