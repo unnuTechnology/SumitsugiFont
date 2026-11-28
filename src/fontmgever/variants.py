@@ -98,7 +98,7 @@ def _translate(font: TTFont, name: str, dx: int) -> None:
 def _scale_x(font: TTFont, name: str, scale: float) -> None:
     glyph = _flatten(font, name)
     if glyph.numberOfContours:
-        glyph.coordinates.transform((scale, 0, 0, 1, 0, 0))
+        glyph.coordinates.transform(((scale, 0), (0, 1)))
         glyph.coordinates.toInt()
         glyph.recalcBounds(font["glyf"])
     font["glyf"].glyphs[name] = glyph

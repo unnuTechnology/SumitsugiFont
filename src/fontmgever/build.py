@@ -18,7 +18,7 @@ from .fontio import (
     strip_hints,
     subset_font,
 )
-from .freeze import FreezeReport, apply_freeze
+from .freeze import FreezeReport, apply_freeze, feature_tags
 from .hint import hint_file
 from .merge import apply_vertical_metrics, merge_files
 from .naming import apply_naming
@@ -117,6 +117,10 @@ def build_weight(
     )
     if base_src.id in cfg.freeze:
         freeze_report.actions.extend(apply_freeze(base, cfg.freeze[base_src.id]).actions)
+    # Tags the base itself still carries (e.g. Shanggu has its own calt/dlig)
+    # remain in the merged GSUB even when the override feature was promoted
+    # away; verification must not blame the override for them.
+    base_feature_tags = set(feature_tags(base))
 
     donor_ranges = _effective_donor_ranges(cfg)
     donor_cps = donor_ranges.filter(cmap_codepoints(donor))
@@ -175,6 +179,7 @@ def build_weight(
             expected_postscript=ps_name,
             hinting="unhinted",
             freeze_cfg=donor_freeze,
+            ignore_frozen_tags=base_feature_tags,
             expected_upem=upem,
             mono_target=mono_target,
             mono_ranges=mono_ranges,
@@ -196,6 +201,7 @@ def build_weight(
             expected_postscript=ps_name,
             hinting="hinted",
             freeze_cfg=donor_freeze,
+            ignore_frozen_tags=base_feature_tags,
             expected_upem=upem,
             mono_target=mono_target,
             mono_ranges=mono_ranges,

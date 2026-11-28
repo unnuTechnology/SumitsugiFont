@@ -84,7 +84,10 @@ def apply_naming(font: TTFont, cfg: Config, style: str, build_comment: str = "")
             if value:
                 _set(name_table, name_id, str(value), locale)
 
-    if build_comment:
+    # nameID 10 is the human-readable description.  Keep it when the project
+    # defines one; only fall back to the build comment for projects without a
+    # description.  The full config hash still lives in build-info.json.
+    if build_comment and not cfg.project.description:
         name_table.setName(build_comment[:200], 10, 3, 1, 0x0409)
 
     os2 = font["OS/2"]

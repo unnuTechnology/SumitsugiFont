@@ -58,6 +58,7 @@ def verify_font(
     expected_postscript: str,
     hinting: str,
     freeze_cfg: FreezeCfg | None = None,
+    ignore_frozen_tags: set[str] | None = None,
     expected_upem: int | None = None,
     mono_target: int | None = None,
     mono_ranges: RangeSet | None = None,
@@ -90,7 +91,11 @@ def verify_font(
     check("family-short-name", bool(family), f"nameID1={family!r}")
 
     if freeze_cfg is not None:
-        remaining = [t for t in freeze_cfg.tags if t in tags]
+        # A tag such as calt/dlig can legitimately survive because the CJK base
+        # has its own feature under the same tag.  Only the tags that the base
+        # does not carry can prove the override was frozen.
+        ignored = ignore_frozen_tags or set()
+        remaining = [t for t in freeze_cfg.tags if t in tags and t not in ignored]
         check("frozen-features-absent", not remaining, f"still present: {remaining}" if remaining else "ok")
 
     if cfg.ui.tnum:
