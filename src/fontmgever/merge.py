@@ -26,6 +26,10 @@ _VERTICAL_TABLES = {"vhea", "vmtx", "vorg"}
 # fixes this by clamping head.yMax/yMin to the hhea ascent/descent.
 _CJK_OVERSIZED_HEAD_RATIO = 1.2
 
+# Normal/Mono get a little breathing room beyond the Latin ink box; UI only
+# needs to stop clipping, so it uses the exact box.
+_LATIN_LETTER_MARGIN_RATIO = 0.02
+
 
 @dataclass(frozen=True)
 class CjkLineBox:
@@ -106,6 +110,59 @@ def _glyph_extents(font: TTFont) -> tuple[int, int]:
         y_max = max(y_max, glyph.yMax)
         y_min = min(y_min, glyph.yMin)
     return y_max, y_min
+
+
+def _latin_letter_extents(font: TTFont) -> tuple[int, int] | None:
+    """Vertical ink extents of A-Z/a-z in the final (post-variant) cmap."""
+
+    cmap = font.getBestCmap() or {}
+    glyf = font["glyf"]
+    y_min: int | None = None
+    y_max: int | None = None
+    for codepoint in (*range(0x41, 0x5B), *range(0x61, 0x7B)):
+        name = cmap.get(codepoint)
+        if name is None:
+            continue
+        glyph = glyf[name]
+        glyph.recalcBounds(glyf)
+        if glyph.numberOfContours == 0:
+            continue
+        y_min = glyph.yMin if y_min is None else min(y_min, glyph.yMin)
+        y_max = glyph.yMax if y_max is None else max(y_max, glyph.yMax)
+    if y_min is None or y_max is None:
+        return None
+    return int(y_min), int(y_max)
+
+
+def ensure_minimum_line_height(font: TTFont, variant: str) -> None:
+    """Keep hhea/typo leading from clipping normal Latin letters.
+
+    UI may be tight, but its line box still has to contain A-Z/a-z.  Default
+    and Mono add a small margin so descenders are not flush with the edge.
+    """
+
+    extents = _latin_letter_extents(font)
+    if extents is None:
+        return
+    y_min, y_max = extents
+    upem = int(font["head"].unitsPerEm)
+    margin = 0 if variant in {"ui", "ui-mono"} else max(1, round(upem * _LATIN_LETTER_MARGIN_RATIO))
+    required = y_max - y_min + margin
+
+    hhea = font["hhea"]
+    current = int(hhea.ascent) - int(hhea.descent) + int(hhea.lineGap)
+    if current >= required:
+        return
+    delta = required - current
+    hhea.lineGap = int(hhea.lineGap) + delta
+    font["OS/2"].sTypoLineGap = int(font["OS/2"].sTypoLineGap) + delta
+    LOG.info(
+        "raising line gap by %d to fit Latin letters (%d -> %d, variant %s)",
+        delta,
+        current,
+        required,
+        variant,
+    )
 
 
 def apply_vertical_metrics(font: TTFont, cfg: Config, cjk_line_box: CjkLineBox | None = None) -> None:

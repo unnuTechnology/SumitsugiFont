@@ -20,7 +20,12 @@ from .fontio import (
 )
 from .freeze import FreezeReport, apply_freeze, feature_tags
 from .hint import hint_file
-from .merge import apply_vertical_metrics, detect_oversized_cjk_head, merge_files
+from .merge import (
+    apply_vertical_metrics,
+    detect_oversized_cjk_head,
+    ensure_minimum_line_height,
+    merge_files,
+)
 from .naming import apply_naming
 from .ranges import RangeSet
 from .variants import apply_variant, mono_advance, resolve_family, variant_label
@@ -141,6 +146,7 @@ def build_weight(
 
     apply_vertical_metrics(merged, cfg, cjk_line_box)
     apply_variant(merged, cfg, variant)
+    ensure_minimum_line_height(merged, variant)
     family_cfg = resolve_family(cfg, combo, variant)
     naming_cfg = replace(cfg, family=family_cfg)
     expected = apply_naming(merged, naming_cfg, style, build_comment=f"config {cfg.sha256[:12]}")

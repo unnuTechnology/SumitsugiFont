@@ -102,3 +102,30 @@ def test_oversized_cjk_head_is_clamped_like_dream_han(config_file, base_font, do
     # Windows/Office keep the base's designed win box rather than outlier glyphs.
     assert font["OS/2"].usWinAscent == 1160
     assert font["OS/2"].usWinDescent == 288
+
+
+def test_line_height_keeps_ui_latin_inside_and_mono_adds_margin(base_font):
+    from fontmgever.merge import ensure_minimum_line_height
+
+    def prepared() -> TTFont:
+        font = TTFont(str(base_font))
+        glyph = font["glyf"]["A"]
+        for index, (x, y) in enumerate(glyph.coordinates):
+            # Simulate an Inter-like Latin A: descender -216, cap height 762.
+            glyph.coordinates[index] = (x, -216 if y == 0 else 762)
+        glyph.recalcBounds(font["glyf"])
+        font["hhea"].lineGap = -50
+        font["OS/2"].sTypoLineGap = -50
+        return font
+
+    ui = prepared()
+    ensure_minimum_line_height(ui, "ui")
+    # 978 ink height - (880 - -120) = 28 units of extra gap.
+    assert ui["hhea"].lineGap == -22
+    assert ui["OS/2"].sTypoLineGap == -22
+
+    mono = prepared()
+    ensure_minimum_line_height(mono, "mono")
+    # Mono keeps 20 units (2% UPEM) of breathing room beyond the same ink box.
+    assert mono["hhea"].lineGap == -2
+    assert mono["OS/2"].sTypoLineGap == -2
