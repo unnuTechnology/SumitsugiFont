@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "checked_at": "2026-11-29T00:43:57+00:00",
+  "sources": {
+    "shanggu": {
+      "repo": "GuiWonder/Shanggu",
+      "tag": "1.028",
+      "asset": "ShangguSansTTFs.7z",
+      "size": 40839457,
+      "sha256": "a7fc794127270fff06224e2129e28ea917669bb3601296f219ea64fe0266b6f0"
+    },
+    "inter": {
+      "repo": "rsms/inter",
+      "tag": "v4.1",
+      "asset": "Inter-4.1.zip",
+      "size": 33707794,
+      "sha256": null
+    },
+    "fira": {
+      "repo": "tonsky/FiraCode",
+      "tag": "6.2",
+      "asset": "Fira_Code_v6.2.zip",
+      "size": 2462987,
+      "sha256": null
+    }
+  }
+}
