@@ -2,7 +2,7 @@
 
 > 尚古黑体为骨，Inter 为 UI 之形，Fira Code 为 Mono 之形。
 
-本仓库用 [FontMgever](https://github.com/unnuTechnology/FontMgever) 的 config-driven 流水线，把 **Shanggu Sans（尚古黑体）** 作为 CJK 基底，分别与两款西文字体合成为两个可直接安装的字体家族：
+本仓库以 [FontMgever](https://github.com/unnuTechnology/FontMgever) 作为 git submodule（`vendor/FontMgever`）引入其 config-driven 流水线，把 **Shanggu Sans（尚古黑体）** 作为 CJK 基底，分别与两款西文字体合成为两个可直接安装的字体家族：
 
 | 组合 | CJK 基底 | 西文 override | 风格变体 | 适合 |
 | --- | --- | --- | --- | --- |
@@ -21,9 +21,13 @@
 
 ## 快速开始
 
-需要 Python ≥ 3.11、[uv](https://docs.astral.sh/uv/)，以及可选的 `ttfautohint`（只有 Hinted 产物需要）。
+需要 Python ≥ 3.11、[uv](https://docs.astral.sh/uv/)，以及可选的 `ttfautohint`（只有 Hinted 产物需要）。克隆时请带上子模块：
 
 ```bash
+git clone --recurse-submodules https://github.com/unnuTechnology/SumitsugiFont.git
+cd SumitsugiFont
+# 已经 clone 过时：git submodule update --init --recursive
+
 uv sync --extra test
 fontmgever doctor
 
@@ -48,10 +52,9 @@ fontmgever build --config configs/font-fusion.toml --package
 
 ```tree
 configs/font-fusion.toml   本次合成的唯一配置
-src/fontmgever/            构建引擎（来自 FontMgever 模板）
-tests/                     离线合成字体回归测试（28 个）
-docs/                      配置、架构、先例、发布、元信息说明
-.github/workflows/         ci / watch-upstream / build + release
+vendor/FontMgever/         FontMgever 引擎（git submodule，含 src 与 tests）
+assets/OFL.txt             随 7z 分发的 SIL OFL 1.1 文本
+.github/workflows/         ci / watch-upstream / build + release / update-engine
 assets/OFL.txt             随 7z 分发的 SIL OFL 1.1 文本
 ```
 
@@ -64,5 +67,7 @@ assets/OFL.txt             随 7z 分发的 SIL OFL 1.1 文本
 | Shanggu Sans | CJK 基底 | [GuiWonder/Shanggu](https://github.com/GuiWonder/Shanggu) | OFL-1.1 |
 | Inter | UI 西文 | [rsms/inter](https://github.com/rsms/inter) | OFL-1.1 |
 | Fira Code | Mono 西文 | [tonsky/FiraCode](https://github.com/tonsky/FiraCode) | OFL-1.1 |
+
+引擎由 `vendor/FontMgever` 子模块提供；`update-engine` workflow 每周跟随 FontMgever 默认分支并自动派发重建。
 
 本项目参考了 [Sarasa Gothic](https://github.com/be5invis/Sarasa-Gothic) 与 [JetBrains Maple Mono](https://github.com/SpaceTimee/Fusion-JetBrainsMapleMono) 的合成思路；流水线实现来自 FontMgever。

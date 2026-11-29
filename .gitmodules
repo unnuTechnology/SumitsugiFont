@@ -1,0 +1,3 @@
+[submodule "vendor/FontMgever"]
+	path = vendor/FontMgever
+	url = https://github.com/unnuTechnology/FontMgever.git

@@ -1,0 +1,48 @@
+name: update engine
+
+# Keeps the FontMgever submodule on its upstream default branch and asks for a
+# rebuild when the engine changes.  Manual dispatch is useful after a known
+# FontMgever release; the weekly schedule covers silent fixes.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-engine
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Update FontMgever submodule
+        id: update
+        run: |
+          git submodule update --remote vendor/FontMgever
+          if [ -z "$(git status --porcelain -- vendor/FontMgever)" ]; then
+            echo "No engine update."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          short=$(git -C vendor/FontMgever rev-parse --short HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/FontMgever
+          git commit -m "chore: update FontMgever engine to ${short}"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Dispatch build
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run build.yml -f reason="FontMgever engine update"

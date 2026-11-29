@@ -23,10 +23,10 @@ dev = ["pytest>=8", "ruff>=0.6", "ty>=0.0.99"]
 fontmgever = "fontmgever.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["vendor/FontMgever/src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["vendor/FontMgever/tests"]
 addopts = "-q"
 
 [tool.ty.rules]
@@ -34,3 +34,6 @@ addopts = "-q"
 # declare most of their per-table attributes.
 missing-attribute = "ignore"
 missing-module-member = "ignore"
+
+[tool.ruff]
+src = ["vendor/FontMgever/src"]
