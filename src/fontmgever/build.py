@@ -20,7 +20,7 @@ from .fontio import (
 )
 from .freeze import FreezeReport, apply_freeze, feature_tags
 from .hint import hint_file
-from .merge import apply_vertical_metrics, merge_files
+from .merge import apply_vertical_metrics, detect_oversized_cjk_head, merge_files
 from .naming import apply_naming
 from .ranges import RangeSet
 from .variants import apply_variant, mono_advance, resolve_family, variant_label
@@ -109,6 +109,7 @@ def build_weight(
     upem = int(cfg.merge.upem or font_upem(base))
     scale_to_upem(base, upem)
     scale_to_upem(donor, upem)
+    cjk_line_box = detect_oversized_cjk_head(base)
 
     freeze_report = FreezeReport()
     donor_freeze = cfg.freeze.get(donor_src.id, FreezeCfg())
@@ -138,7 +139,7 @@ def build_weight(
     merged_path = style_dir / "merged.ttf"
     merged = merge_files(base_prepared, donor_prepared, merged_path, cfg.merge.drop_tables)
 
-    apply_vertical_metrics(merged, cfg)
+    apply_vertical_metrics(merged, cfg, cjk_line_box)
     apply_variant(merged, cfg, variant)
     family_cfg = resolve_family(cfg, combo, variant)
     naming_cfg = replace(cfg, family=family_cfg)

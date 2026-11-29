@@ -65,3 +65,40 @@ def test_build_weight_end_to_end(config_file, base_font, donor_font, tmp_path: P
 
     # 7. Verification report exists and passed.
     assert result.hintings[0].verification.ok
+
+
+def test_oversized_cjk_head_is_clamped_like_dream_han(config_file, base_font, donor_font, tmp_path: Path):
+    from fontmgever.merge import CjkLineBox, detect_oversized_cjk_head
+
+    # Simulate a Source Han / Shanggu base: 1.45 em head box, 1.16/0.288 win box.
+    source = TTFont(str(base_font))
+    source["head"].yMax = 1160
+    source["head"].yMin = -288
+    source["hhea"].ascent = 1160
+    source["hhea"].descent = -288
+    source["OS/2"].usWinAscent = 1160
+    source["OS/2"].usWinDescent = 288
+    tall_base = tmp_path / "tall-cjk.ttf"
+    source.save(str(tall_base))
+    assert detect_oversized_cjk_head(TTFont(str(tall_base))) == CjkLineBox(1160, 288)
+
+    cfg = load_config(config_file)
+    result = build_weight(
+        cfg,
+        cfg.combos[0],
+        "default",
+        "Regular",
+        tall_base,
+        donor_font,
+        work_dir=tmp_path / "work-tall",
+        dist_dir=tmp_path / "dist-tall",
+        hinting_variants=("unhinted",),
+        source_tags={"cjk": "test", "latin": "test"},
+    )
+    font = TTFont(str(result.hintings[0].path))
+    # Dream Han fix for Adobe line height: head == typographic line box.
+    assert font["head"].yMax == 880
+    assert font["head"].yMin == -120
+    # Windows/Office keep the base's designed win box rather than outlier glyphs.
+    assert font["OS/2"].usWinAscent == 1160
+    assert font["OS/2"].usWinDescent == 288

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 
 from fontTools.merge import Merger, Options
@@ -18,6 +19,43 @@ LOG = logging.getLogger(__name__)
 # donors usually do not.  fontTools' merger asserts on ``vhea`` when only one
 # input has the table, so incomplete sets are dropped before merging.
 _VERTICAL_TABLES = {"vhea", "vmtx", "vorg"}
+
+# Source Han / Noto CJK carry a head bounding box roughly 1.45 em tall while
+# their typographic line box is 1.0 em.  Adobe apps use the head box for line
+# spacing, so the unmodified bbox looks like enormous leading.  Dream Han CJK
+# fixes this by clamping head.yMax/yMin to the hhea ascent/descent.
+_CJK_OVERSIZED_HEAD_RATIO = 1.2
+
+
+@dataclass(frozen=True)
+class CjkLineBox:
+    """Original win metrics of a CJK base with an oversized head bbox."""
+
+    win_ascent: int
+    win_descent: int
+
+
+def detect_oversized_cjk_head(font: TTFont) -> CjkLineBox | None:
+    """Return the base's win metrics when its head box is Source-Han-like.
+
+    The test is metric-based rather than name-based: the font must cover CJK
+    and its head bbox must be at least 20% taller than one em.  Latin-only
+    fonts and CJK fonts with a normal bbox are left untouched.
+    """
+
+    cmap = font.getBestCmap() or {}
+    if not any(cp in cmap for cp in (0x4E2D, 0x3042, 0xD55C)):
+        return None
+    head = font["head"]
+    upem = int(head.unitsPerEm)
+    height = int(head.yMax) - int(head.yMin)
+    if height <= int(upem * _CJK_OVERSIZED_HEAD_RATIO):
+        return None
+    os2 = font["OS/2"]
+    hhea = font["hhea"]
+    win_ascent = max(int(os2.usWinAscent), int(hhea.ascent))
+    win_descent = max(int(os2.usWinDescent), -int(hhea.descent))
+    return CjkLineBox(win_ascent=win_ascent, win_descent=win_descent)
 
 
 def _table_tags(path: Path) -> set[str]:
@@ -70,7 +108,7 @@ def _glyph_extents(font: TTFont) -> tuple[int, int]:
     return y_max, y_min
 
 
-def apply_vertical_metrics(font: TTFont, cfg: Config) -> None:
+def apply_vertical_metrics(font: TTFont, cfg: Config, cjk_line_box: CjkLineBox | None = None) -> None:
     upem = font["head"].unitsPerEm
     y_max, y_min = _glyph_extents(font)
     metrics: MetricsCfg = cfg.metrics
@@ -81,8 +119,20 @@ def apply_vertical_metrics(font: TTFont, cfg: Config) -> None:
     typo_asc = metrics.typo_ascender if metrics.typo_ascender is not None else ascender
     typo_desc = metrics.typo_descender if metrics.typo_descender is not None else descender
     typo_gap = metrics.typo_line_gap if metrics.typo_line_gap is not None else line_gap
-    win_asc = metrics.win_ascent if metrics.win_ascent is not None else max(y_max, ascender)
-    win_desc = metrics.win_descent if metrics.win_descent is not None else max(-y_min, -descender)
+    if metrics.win_ascent is not None:
+        win_asc = metrics.win_ascent
+    elif cjk_line_box is not None:
+        # Keep the base's designed win box instead of growing it to outlier
+        # glyphs such as the tall symbols in Source Han.
+        win_asc = max(ascender, cjk_line_box.win_ascent)
+    else:
+        win_asc = max(y_max, ascender)
+    if metrics.win_descent is not None:
+        win_desc = metrics.win_descent
+    elif cjk_line_box is not None:
+        win_desc = max(-descender, cjk_line_box.win_descent)
+    else:
+        win_desc = max(-y_min, -descender)
 
     hhea = font["hhea"]
     hhea.ascent = ascender
@@ -97,8 +147,24 @@ def apply_vertical_metrics(font: TTFont, cfg: Config) -> None:
     os2.usWinDescent = win_desc
     os2.xAvgCharWidth = _average_width(font)
 
-    font["head"].yMax = max(y_max, win_asc)
-    font["head"].yMin = min(y_min, -win_desc)
+    if cjk_line_box is not None:
+        # Dream Han CJK's line-height fix: Adobe derives leading from head's
+        # bbox, so clamp it to the typographic ascent/descent rather than the
+        # outlier glyph extents.
+        LOG.info(
+            "clamping oversized CJK head bbox %d..%d to %d..%d (win %d/%d)",
+            int(font["head"].yMax),
+            int(font["head"].yMin),
+            ascender,
+            descender,
+            win_asc,
+            win_desc,
+        )
+        font["head"].yMax = ascender
+        font["head"].yMin = descender
+    else:
+        font["head"].yMax = max(y_max, win_asc)
+        font["head"].yMin = min(y_min, -win_desc)
 
 
 def _average_width(font: TTFont) -> int:
