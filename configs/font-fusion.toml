@@ -11,7 +11,6 @@ dir = "dist"
 # none | hint | both。本仓库默认同时产出 Unhinted 与 Hinted。
 hinting = "both"
 hint_args = ["--no-info"]
-# 组合各自覆盖此默认值：Inter 用 ui，Fira Code 用 mono。
 variants = ["default"]
 keep_intermediate = false
 
@@ -85,7 +84,7 @@ base = "shanggu"
 override = "inter"
 name = "Sumitsugi Sans"
 postscript_prefix = "SumitsugiSans"
-variants = ["ui"]
+variants = ["default"]
 
 [combos.names.en_US]
 family = "Sumitsugi Sans"
@@ -145,18 +144,6 @@ tags = ["calt", "dlig", "ss01", "ss02"]
 single = "bake"
 contextual = "promote"
 promote_as = "rlig"
-
-# ---------------------------------------------------------------------------
-# UI 取向与 UI 变体（只作用于 shanggu-inter 的 ui 变体）
-# ---------------------------------------------------------------------------
-
-[ui]
-tnum = true
-tnum_exclude = ["U+002D"]
-quote_source = "latin"
-quote_ranges = ["U+0022", "U+0027", "U+00AB-00BB", "U+2018-201F", "U+2039-203A"]
-quote_margin = 20
-line_gap = -50
 
 # ---------------------------------------------------------------------------
 # Mono 变体（只作用于 shanggu-fira 的 mono 变体）：严格 2:1
