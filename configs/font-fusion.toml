@@ -156,11 +156,21 @@ cjk_reference = "U+4E2D"
 # 避免 center 模式下相邻字符笔画粘连。
 fit = "scale"
 
-[metrics]
+# [metrics]
 # 省略即：ascender = 0.88 UPEM，descender = -0.12 UPEM，line_gap = 0。
 # ascender = 880
 # descender = -120
 # line_gap = 0
+
+[metrics]
+ascender = 1040
+descender = -260
+line_gap = 0
+typo_ascender = 1040
+typo_descender = -260
+typo_line_gap = 0
+win_ascent = 1040      # 关键：别再沿用思源 1160/288
+win_descent = 260
 
 [verify]
 required_chars = ["A", "a", "0", "中", "あ", "한", "→", "…", "—"]
