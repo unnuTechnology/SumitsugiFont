@@ -6,12 +6,12 @@
 
 | 组合 | CJK 基底 | 西文 override | 风格变体 | 适合 |
 | --- | --- | --- | --- | --- |
-| `shanggu-inter` | Shanggu Sans | Inter | `ui` | 界面、正文、中英混排 |
+| `shanggu-inter` | Shanggu Sans | Inter | `default` | 界面、正文、中英混排 |
 | `shanggu-fira` | Shanggu Sans | Fira Code | `mono` | 代码、终端、严格中英 2:1 |
 
 ## 合成规则
 
-- **Inter 组合启用 UI 特性**：`[ui]` 冻结等宽数字（`tnum`，跳过 `U+002D`）、使用西文半宽引号，并对 `ui` 变体削减引号边距、收紧行距。
+- **Inter 组合沿用引擎默认的 UI 取向**：冻结等宽数字（`tnum`，跳过 `U+002D`）、使用西文半宽引号；当前只构建 `default` 变体（`variants = ["default"]`），因此不做 `ui` 变体的引号边距削减与行盒收紧。
 - **Inter 常开四个 feature**：`calt`、`dlig` 保留 lookup 并改挂到默认开启的 `rlig`；`ss01`、`ss02` 把单替换 bake 进 `cmap`。其余 `cvXX` / `ssXX` 不删除，仍可由用户开关。
 - **Fira Code 组合启用 Mono 特性**：以 `U+4E2D` 的字宽为基准，把所有 `merge.donor_ranges` 内字形的 advance 强制为 `0.5 ×` CJK 字宽，超宽字形先横向缩放到目标宽度，并设置 `post.isFixedPitch = 1`，实现严格 2:1 且不粘连。Fira Code 的编程连字来自默认开启的 `calt`，本仓库不额外冻结它。
 - **字重取交集**：Shanggu 缺少 SemiBold / ExtraBold，Fira Code 缺少 ExtraLight / Heavy，因此各组合实际产出：
