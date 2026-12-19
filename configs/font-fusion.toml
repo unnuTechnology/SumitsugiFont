@@ -75,7 +75,7 @@ member = "ttf/FiraCode-{style}.ttf"
 strip_hints = true
 
 # ---------------------------------------------------------------------------
-# 组合：Inter 出默认变体；Fira Code 出 Mono
+# 组合：Inter 出 Regular + UI；Fira Code 出 Mono + UI Mono
 # ---------------------------------------------------------------------------
 
 [[combos]]
@@ -84,7 +84,7 @@ base = "shanggu"
 override = "inter"
 name = "Sumitsugi Sans"
 postscript_prefix = "SumitsugiSans"
-variants = ["default"]
+variants = ["default", "ui"]
 
 [combos.names.en_US]
 family = "Sumitsugi Sans"
@@ -98,7 +98,7 @@ base = "shanggu"
 override = "fira"
 name = "Sumitsugi Code"
 postscript_prefix = "SumitsugiCode"
-variants = ["mono"]
+variants = ["mono", "ui-mono"]
 
 [combos.names.en_US]
 family = "Sumitsugi Code"
@@ -146,7 +146,25 @@ contextual = "promote"
 promote_as = "rlig"
 
 # ---------------------------------------------------------------------------
-# Mono 变体（只作用于 shanggu-fira 的 mono 变体）：严格 2:1
+# UI 取向与 UI 变体（作用于 shanggu-inter 的 ui 与 shanggu-fira 的 ui-mono）
+# ---------------------------------------------------------------------------
+
+[ui]
+# 冻结等宽数字（Sarasa UI 的 isTNUM），并跳过连字符。
+tnum = true
+tnum_exclude = ["U+002D"]
+# latin = 半宽引号（Sarasa UI）；base = 全宽引号（Sarasa Gothic）。
+quote_source = "latin"
+# 以下仅在构建 ui / ui-mono 变体时生效：削减引号两侧边距并按 em 设定行高。
+# line_height = 1.22 表示 UI 变体的 typographic 行盒高度 = 1.22 × UPEM：
+# 基线固定，降部至少盖住 Inter 的 0.24 em 降部与采样墨迹，顶部至少保留 CJK 的 0.88 em；
+# 不使用负 lineGap，hhea / OS/2 typo / OS/2 win 同步为同一行盒。
+quote_ranges = ["U+0022", "U+0027", "U+00AB-00BB", "U+2018-201F", "U+2039-203A"]
+quote_margin = 20
+line_height = 1.22
+
+# ---------------------------------------------------------------------------
+# Mono 变体（作用于 shanggu-fira 的 mono 与 ui-mono）：严格 2:1
 # ---------------------------------------------------------------------------
 
 [mono]
